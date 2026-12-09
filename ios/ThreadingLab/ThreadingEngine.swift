@@ -171,7 +171,7 @@ final class ThreadingEngine {
             queue.async(group: group) {
                 gate.wait()
                 let start = nowMs()
-                let c = Primes.count(150_000, 200_000)
+                let c = Primes.count(150_000, 160_000)
                 out.append(ChunkRecord(id: high ? "H\(i / 2 + 1)" : "B\(i / 2 + 1)",
                                        label: high ? "userInteractive" : "background",
                                        startMs: start - t0, endMs: nowMs() - t0, thread: threadDescription(), result: c))

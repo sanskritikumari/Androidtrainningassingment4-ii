@@ -25,7 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.coroutineContext
 
 /** Outcomes the instrumented test reads (the test runs in the same process). */
-data class UiUpdateOutcome(val wrongThreadError: String?, val methods: List<ChunkRecord>)
+data class UiUpdateOutcome(val offMainDetected: Boolean, val wrongThreadError: String?, val methods: List<ChunkRecord>)
 data class HeavyOutcome(
     val where: String, val totalMs: Long, val primes: Int, val progressUpdates: Int,
     val heartbeatTicks: Int, val expectedTicks: Int, val cancelled: Boolean
@@ -123,13 +123,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun uiUpdates() {
         output.text = "Running UI-update experiment…"
+        // Pause the heartbeat: its text changes keep a layout request pending, and Android's
+        // thread check (ViewRootImpl.checkThread) only runs when a layout request reaches the root.
+        main.removeCallbacks(tick)
+        main.postDelayed({ uiUpdatesExperiment() }, 300)
+    }
+
+    private fun uiUpdatesExperiment() {
         val t0 = now()
         val records = Collections.synchronizedList(mutableListOf<ChunkRecord>())
 
         Thread({
-            // WRONG: touching a View from a background thread. Android refuses.
+            // Reliable check that we are NOT on the main (UI) thread.
+            val offMain = Looper.myLooper() != Looper.getMainLooper()
+
+            // WRONG: touching a View from a background thread. Android usually refuses with
+            // CalledFromWrongThreadException; even when its best-effort check misses it, it is unsafe.
             val wrong = try {
-                status.text = "Status: set from ${thread()}"
+                status.text = "Status: set from ${thread()} at ${now()}"
                 null
             } catch (e: Throwable) {
                 e.javaClass.name.substringAfterLast('.').substringAfterLast('$') + ": " + e.message
@@ -158,8 +169,8 @@ class MainActivity : AppCompatActivity() {
                     status.text = "Status: updated via withContext(Main)"
                     records += ChunkRecord("withContext(Main)", "from $from", posted - t0, now() - t0, thread())
                 }
-                val outcome = UiUpdateOutcome(wrong, synchronized(records) { records.toList() })
-                withContext(Dispatchers.Main) { showUiOutcome(outcome) }
+                val outcome = UiUpdateOutcome(offMain, wrong, synchronized(records) { records.toList() })
+                withContext(Dispatchers.Main) { showUiOutcome(outcome); main.post(tick) }   // resume heartbeat
             }
         }, "background-thread").start()
     }
@@ -167,7 +178,8 @@ class MainActivity : AppCompatActivity() {
     private fun showUiOutcome(o: UiUpdateOutcome) {
         output.text = buildString {
             appendLine("WRONG (View touched from 'background-thread'):")
-            appendLine("  → ${o.wrongThreadError ?: "no error"}")
+            appendLine("  Looper check: ${if (o.offMainDetected) "NOT on the main thread" else "on main"}")
+            appendLine("  → ${o.wrongThreadError ?: "no exception this time (Android's check is best-effort), still unsafe"}")
             appendLine()
             appendLine("RIGHT (posted to the main thread):")
             o.methods.forEach { appendLine("  ${it.id.padEnd(20)} ran on '${it.thread}' (${it.label}), ${it.endMs - it.startMs} ms after posting") }
