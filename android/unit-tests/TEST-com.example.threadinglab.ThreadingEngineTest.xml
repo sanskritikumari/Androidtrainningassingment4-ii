@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.threadinglab.ThreadingEngineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T09:04:11" hostname="runnervm5g69j" time="1.019">
+  <properties/>
+  <testcase name="primeCounting_isCorrect" classname="com.example.threadinglab.ThreadingEngineTest" time="0.247"/>
+  <testcase name="serial_usesOneThread_inSubmissionOrder" classname="com.example.threadinglab.ThreadingEngineTest" time="0.174"/>
+  <testcase name="primeCounting_canBeCancelled_andReportsProgress" classname="com.example.threadinglab.ThreadingEngineTest" time="0.012"/>
+  <testcase name="priorityQueue_runsHighestPriorityFirst" classname="com.example.threadinglab.ThreadingEngineTest" time="0.34"/>
+  <testcase name="parallel_isFasterOnMultipleCores_andGivesTheSameAnswer" classname="com.example.threadinglab.ThreadingEngineTest" time="0.246"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
