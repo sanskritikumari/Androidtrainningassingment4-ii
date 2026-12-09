@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="status" type="id" />
+    <item name="output" type="id" />
+    <item name="scroll" type="id" />
+    <item name="btn_ui" type="id" />
+    <item name="btn_heavy_main" type="id" />
+    <item name="btn_heavy_bg" type="id" />
+    <item name="btn_cancel" type="id" />
+    <item name="btn_serial_parallel" type="id" />
+    <item name="btn_priority_queue" type="id" />
+    <item name="btn_os_priority" type="id" />
+</resources>

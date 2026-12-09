@@ -1,0 +1,59 @@
+# XcodeGen spec: `xcodegen generate` creates ThreadingLab.xcodeproj from this file.
+name: ThreadingLab
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ThreadingLab:
+    type: application
+    platform: iOS
+    sources: [ThreadingLab]
+    info:
+      path: ThreadingLab/Info.plist
+      properties:
+        CFBundleDisplayName: Threading Lab
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ThreadingLab
+        TARGETED_DEVICE_FAMILY: "1"
+  ThreadingLabTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ThreadingLabTests]
+    dependencies:
+      - target: ThreadingLab
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ThreadingLabTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ThreadingLab.app/ThreadingLab"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  ThreadingLabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ThreadingLabUITests]
+    dependencies:
+      - target: ThreadingLab
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ThreadingLabUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ThreadingLab
+schemes:
+  ThreadingLab:
+    build:
+      targets:
+        ThreadingLab: all
+        ThreadingLabTests: [test]
+        ThreadingLabUITests: [test]
+    test:
+      targets: [ThreadingLabTests, ThreadingLabUITests]
