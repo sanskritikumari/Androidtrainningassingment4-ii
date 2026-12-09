@@ -25,7 +25,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.coroutineContext
 
 /** Outcomes the instrumented test reads (the test runs in the same process). */
-data class UiUpdateOutcome(val offMainDetected: Boolean, val wrongThreadError: String?, val methods: List<ChunkRecord>)
+data class UiUpdateOutcome(
+    val offMainDetected: Boolean, val wrongThreadError: String?, val toastError: String?, val methods: List<ChunkRecord>
+)
 data class HeavyOutcome(
     val where: String, val totalMs: Long, val primes: Int, val progressUpdates: Int,
     val heartbeatTicks: Int, val expectedTicks: Int, val cancelled: Boolean
@@ -146,6 +148,15 @@ class MainActivity : AppCompatActivity() {
                 e.javaClass.name.substringAfterLast('.').substringAfterLast('$') + ": " + e.message
             }
 
+            // WRONG (always caught): UI objects that need a Looper, like Toast, cannot be created
+            // on a plain background thread.
+            val toastError = try {
+                android.widget.Toast.makeText(this, "from background", android.widget.Toast.LENGTH_SHORT).show()
+                null
+            } catch (e: Throwable) {
+                e.javaClass.simpleName + ": " + e.message
+            }
+
             // RIGHT: hand the update to the main thread, 4 different ways.
             fun hop(label: String, post: (Runnable) -> Unit) {
                 val latch = CountDownLatch(1)
@@ -169,7 +180,7 @@ class MainActivity : AppCompatActivity() {
                     status.text = "Status: updated via withContext(Main)"
                     records += ChunkRecord("withContext(Main)", "from $from", posted - t0, now() - t0, thread())
                 }
-                val outcome = UiUpdateOutcome(offMain, wrong, synchronized(records) { records.toList() })
+                val outcome = UiUpdateOutcome(offMain, wrong, toastError, synchronized(records) { records.toList() })
                 withContext(Dispatchers.Main) { showUiOutcome(outcome); main.post(tick) }   // resume heartbeat
             }
         }, "background-thread").start()
@@ -179,7 +190,8 @@ class MainActivity : AppCompatActivity() {
         output.text = buildString {
             appendLine("WRONG (View touched from 'background-thread'):")
             appendLine("  Looper check: ${if (o.offMainDetected) "NOT on the main thread" else "on main"}")
-            appendLine("  → ${o.wrongThreadError ?: "no exception this time (Android's check is best-effort), still unsafe"}")
+            appendLine("  TextView.setText → ${o.wrongThreadError ?: "no exception this time (Android's check is best-effort), still unsafe"}")
+            appendLine("  Toast.makeText  → ${o.toastError ?: "no exception"}")
             appendLine()
             appendLine("RIGHT (posted to the main thread):")
             o.methods.forEach { appendLine("  ${it.id.padEnd(20)} ran on '${it.thread}' (${it.label}), ${it.endMs - it.startMs} ms after posting") }

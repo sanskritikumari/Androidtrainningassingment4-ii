@@ -60,9 +60,10 @@ class ThreadingLabUiTest {
             val ui = LabStore.uiUpdate!!
             assertTrue("background thread detected as NOT main", ui.offMainDetected)
             ui.wrongThreadError?.let { assertTrue(it, it.contains("CalledFromWrongThreadException")) }
+            assertTrue("Toast from a background thread is rejected: ${ui.toastError}", ui.toastError?.contains("Looper.prepare") == true)
             assertEquals("4 hops to main", 4, ui.methods.size)
             assertTrue("every correct update ran on the main thread", ui.methods.all { it.thread == "main" })
-            log.appendLine("A. off-main detected=${ui.offMainDetected}; wrong-thread update → ${ui.wrongThreadError ?: "no exception (best-effort check missed it)"}")
+            log.appendLine("A. off-main detected=${ui.offMainDetected}; setText off main → ${ui.wrongThreadError ?: "no exception (best-effort check missed it)"}; Toast off main → ${ui.toastError}")
             ui.methods.forEach { log.appendLine("A. ${it.id} ran on ${it.thread}, ${it.label}, latency ${it.endMs - it.startMs} ms") }
             screenshot("A_ui_updates")
 
