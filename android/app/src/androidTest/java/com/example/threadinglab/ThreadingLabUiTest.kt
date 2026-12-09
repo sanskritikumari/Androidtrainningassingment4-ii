@@ -70,8 +70,8 @@ class ThreadingLabUiTest {
             tap(R.id.btn_heavy_main)
             waitUntil("heavy on main") { LabStore.heavy.size >= 1 }
             val onMain = LabStore.heavy[0]
-            assertEquals("primes below 1M", 78_498, onMain.primes)
-            assertFalse("main thread blocked → UI frozen", onMain.uiResponsive)
+            assertEquals("primes below 4M", 283_146, onMain.primes)
+            assertFalse("main thread blocked → UI frozen ($onMain)", onMain.uiResponsive)
             screenshot("B1_heavy_main")
 
             // B. Heavy work in the background: responsive, with progress

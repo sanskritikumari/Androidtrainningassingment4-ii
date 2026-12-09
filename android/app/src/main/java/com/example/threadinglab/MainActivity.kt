@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         col.addView(section("B. Heavy work (count primes)"))
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         col.addView(progress)
-        col.addView(button(R.id.btn_heavy_main, "Run on the MAIN thread (1,000,000 numbers)") { heavyOnMain() })
+        col.addView(button(R.id.btn_heavy_main, "Run on the MAIN thread (4,000,000 numbers)") { heavyOnMain() })
         col.addView(button(R.id.btn_heavy_bg, "Run in BACKGROUND with progress (10,000,000)") { heavyInBackground() })
         col.addView(button(R.id.btn_cancel, "Cancel background work") { heavyJob?.cancel() })
 
@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity() {
         val beats = heartbeat
         val t0 = now()
         var updates = 0
-        val count = Primes.count(0, 1_000_000, onProgress = { p -> progress.progress = p; updates++ })   // blocks
+        val count = Primes.count(0, 4_000_000, onProgress = { p -> progress.progress = p; updates++ })   // blocks
         val total = now() - t0
         finishHeavy(HeavyOutcome("main thread", total, count, updates, heartbeat - beats, (total / 100).toInt(), false))
     }
