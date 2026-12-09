@@ -61,6 +61,9 @@ class ThreadingEngine {
         const val PRIMES_BELOW_LIMIT = 148_933
         const val CHUNKS = 4
         val CORES: Int = Runtime.getRuntime().availableProcessors()
+        /** The cancellable background job is bigger, so there is time to watch progress and cancel. */
+        const val HEAVY_LIMIT = 10_000_000
+        const val PRIMES_BELOW_HEAVY = 664_579
     }
 
     private fun now() = System.nanoTime() / 1_000_000

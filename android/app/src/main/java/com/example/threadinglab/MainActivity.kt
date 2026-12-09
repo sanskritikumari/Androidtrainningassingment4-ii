@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         col.addView(progress)
         col.addView(button(R.id.btn_heavy_main, "Run on the MAIN thread (1,000,000 numbers)") { heavyOnMain() })
-        col.addView(button(R.id.btn_heavy_bg, "Run in BACKGROUND with progress (2,000,000)") { heavyInBackground() })
+        col.addView(button(R.id.btn_heavy_bg, "Run in BACKGROUND with progress (10,000,000)") { heavyInBackground() })
         col.addView(button(R.id.btn_cancel, "Cancel background work") { heavyJob?.cancel() })
 
         col.addView(section("C. Serial vs parallel"))
@@ -198,7 +198,7 @@ class MainActivity : AppCompatActivity() {
             val count = withContext(Dispatchers.Default) {               // heavy work OFF the main thread
                 val ctx = coroutineContext
                 var last = -1
-                Primes.count(0, ThreadingEngine.LIMIT, isCancelled = { !ctx.isActive }) { p ->
+                Primes.count(0, ThreadingEngine.HEAVY_LIMIT, isCancelled = { !ctx.isActive }) { p ->
                     if (p != last) {                                      // throttle: at most 101 UI updates
                         last = p
                         main.post { progress.progress = p; updatesOnMain++ }   // UI update ON the main thread

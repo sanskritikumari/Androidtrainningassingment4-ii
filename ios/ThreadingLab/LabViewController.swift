@@ -37,7 +37,7 @@ final class LabViewController: UIViewController {
             button("Update UI from a background thread", "ui") { [weak self] in self?.uiUpdates() },
             header("B. Heavy work (count primes)"), progress,
             button("Run on the MAIN thread (500,000 numbers)", "heavyMain") { [weak self] in self?.heavyOnMain() },
-            button("Run in BACKGROUND with progress (1,000,000)", "heavyBg") { [weak self] in self?.heavyInBackground() },
+            button("Run in BACKGROUND with progress (5,000,000)", "heavyBg") { [weak self] in self?.heavyInBackground() },
             button("Cancel background work", "cancel") { [weak self] in self?.heavyItem?.cancel() },
             header("C. Serial vs parallel"),
             button("Run 4 chunks on a serial, then a concurrent queue", "serialParallel") { [weak self] in self?.serialVsParallel() },
@@ -159,7 +159,7 @@ final class LabViewController: UIViewController {
         var item: DispatchWorkItem!
         item = DispatchWorkItem { [weak self] in
             var last = -1
-            let count = Primes.count(0, ThreadingEngine.limit, isCancelled: { item.isCancelled }) { p in
+            let count = Primes.count(0, ThreadingEngine.heavyLimit, isCancelled: { item.isCancelled }) { p in
                 guard p != last else { return }                    // throttle: at most 101 UI updates
                 last = p
                 DispatchQueue.main.async { self?.progress.progress = Float(p) / 100; updatesOnMain += 1 }   // UI on main

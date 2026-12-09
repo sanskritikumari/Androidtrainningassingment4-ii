@@ -59,9 +59,9 @@ class ThreadingLabUiTest {
             tap(R.id.btn_ui)
             waitUntil("UI update experiment") { LabStore.uiUpdate != null }
             val ui = LabStore.uiUpdate!!
-            assertNotNull(ui.wrongThreadError)
+            assertNotNull("touching a View off the main thread should throw", ui.wrongThreadError)
             assertTrue(ui.wrongThreadError!!, ui.wrongThreadError!!.contains("CalledFromWrongThreadException"))
-            assertEquals(4, ui.methods.size)
+            assertEquals("4 hops to main", 4, ui.methods.size)
             assertTrue("every correct update ran on the main thread", ui.methods.all { it.thread == "main" })
             log.appendLine("A. wrong-thread update → ${ui.wrongThreadError}")
             ui.methods.forEach { log.appendLine("A. ${it.id} ran on ${it.thread}, ${it.label}, latency ${it.endMs - it.startMs} ms") }
@@ -71,7 +71,7 @@ class ThreadingLabUiTest {
             tap(R.id.btn_heavy_main)
             waitUntil("heavy on main") { LabStore.heavy.size >= 1 }
             val onMain = LabStore.heavy[0]
-            assertEquals(78_498, onMain.primes)
+            assertEquals("primes below 1M", 78_498, onMain.primes)
             assertFalse("main thread blocked → UI frozen", onMain.uiResponsive)
             screenshot("B1_heavy_main")
 
@@ -79,18 +79,18 @@ class ThreadingLabUiTest {
             tap(R.id.btn_heavy_bg)
             waitUntil("heavy in background", 60_000) { LabStore.heavy.size >= 2 }
             val bg = LabStore.heavy[1]
-            assertEquals(ThreadingEngine.PRIMES_BELOW_LIMIT, bg.primes)
+            assertEquals("primes below 10M", ThreadingEngine.PRIMES_BELOW_HEAVY, bg.primes)
             assertTrue("UI responsive during background work", bg.uiResponsive)
             assertTrue("progress shown on the UI (${bg.progressUpdates})", bg.progressUpdates >= 50)
             screenshot("B2_heavy_background")
 
             // B. Cancel
             tap(R.id.btn_heavy_bg)
-            Thread.sleep(400)
+            Thread.sleep(150)
             tap(R.id.btn_cancel)
             waitUntil("cancelled run") { LabStore.heavy.size >= 3 }
             val cancelled = LabStore.heavy[2]
-            assertTrue(cancelled.cancelled)
+            assertTrue("run was cancelled (${cancelled})", cancelled.cancelled)
             assertTrue("stopped early", cancelled.totalMs < bg.totalMs)
             screenshot("B3_cancelled")
             LabStore.heavy.forEach {
@@ -103,10 +103,10 @@ class ThreadingLabUiTest {
             waitUntil("serial + parallel", 90_000) { LabStore.labs.size >= 2 }
             val serial = LabStore.labs[0]
             val parallel = LabStore.labs[1]
-            assertEquals(1, serial.chunks.map { it.thread }.distinct().size)
+            assertEquals("serial uses one thread", 1, serial.chunks.map { it.thread }.distinct().size)
             assertEquals(listOf("C1", "C2", "C3", "C4"), serial.chunks.sortedBy { it.order }.map { it.id })
             assertEquals(serial.chunks.sumOf { it.result }, parallel.chunks.sumOf { it.result })
-            if (ThreadingEngine.CORES >= 2) assertTrue(parallel.chunks.map { it.thread }.distinct().size > 1)
+            if (ThreadingEngine.CORES >= 2) assertTrue("parallel uses several threads", parallel.chunks.map { it.thread }.distinct().size > 1)
             logLab(serial); logLab(parallel)
             log.appendLine("C. speed-up ×${"%.2f".format(serial.totalMs.toDouble() / parallel.totalMs)}")
             screenshot("C_serial_parallel")

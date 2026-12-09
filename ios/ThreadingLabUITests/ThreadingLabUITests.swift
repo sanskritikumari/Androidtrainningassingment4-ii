@@ -58,7 +58,7 @@ final class ThreadingLabUITests: XCTestCase {
         XCTAssertEqual(main["responsive"], "false", "blocking the main thread freezes the UI")
 
         let bg = run("heavyBg", waitFor: "heavy-background", shotName: "B2_heavy_background", timeout: 120)
-        XCTAssertEqual(bg["primes"], "78498")
+        XCTAssertEqual(bg["primes"], "348513")
         XCTAssertEqual(bg["responsive"], "true")
         XCTAssertGreaterThanOrEqual(Int(bg["updates"] ?? "0") ?? 0, 50)
 

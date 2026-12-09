@@ -85,6 +85,9 @@ final class ThreadingEngine {
     static let limit = 1_000_000
     static let primesBelowLimit = 78_498
     static let cores = ProcessInfo.processInfo.activeProcessorCount
+    /// The cancellable background job is bigger, so there is time to watch progress and cancel.
+    static let heavyLimit = 5_000_000
+    static let primesBelowHeavy = 348_513
 
     /// 4 chunks of similar cost (higher numbers are more expensive to test).
     func chunkRanges() -> [Range<Int>] {
@@ -168,7 +171,7 @@ final class ThreadingEngine {
             queue.async(group: group) {
                 gate.wait()
                 let start = nowMs()
-                let c = Primes.count(150_000, 550_000)
+                let c = Primes.count(150_000, 200_000)
                 out.append(ChunkRecord(id: high ? "H\(i / 2 + 1)" : "B\(i / 2 + 1)",
                                        label: high ? "userInteractive" : "background",
                                        startMs: start - t0, endMs: nowMs() - t0, thread: threadDescription(), result: c))
