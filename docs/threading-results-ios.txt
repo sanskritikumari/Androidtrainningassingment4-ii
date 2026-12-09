@@ -1,0 +1,24 @@
+Serial DispatchQueue | total=411ms | 1 thread(s) on 3 cores; total primes = 78498
+    C1     primes in [0k, 350k)               0 →   128 ms  order=1 thread=thread-3587 [userInitiated]
+    C2     primes in [350k, 600k)           128 →   230 ms  order=2 thread=thread-3587 [userInitiated]
+    C3     primes in [600k, 810k)           230 →   322 ms  order=3 thread=thread-3587 [userInitiated]
+    C4     primes in [810k, 1000k)          322 →   411 ms  order=4 thread=thread-3587 [userInitiated]
+Concurrent DispatchQueue | total=181ms | 3 thread(s) on 3 cores; total primes = 78498
+    C1     primes in [0k, 350k)               0 →   108 ms  order=3 thread=thread-3587 [userInitiated]
+    C2     primes in [350k, 600k)             0 →    93 ms  order=1 thread=thread-18691 [userInitiated]
+    C3     primes in [600k, 810k)             0 →   103 ms  order=2 thread=thread-6407 [userInitiated]
+    C4     primes in [810k, 1000k)           93 →   181 ms  order=4 thread=thread-18691 [userInitiated]
+OperationQueue priority (1 at a time) | total=61ms | submitted: a(LOW) b(NORMAL) c(HIGH) d(LOW) e(VERY HIGH) f(NORMAL) | ran: e(VERY HIGH) → c(HIGH) → b(NORMAL) → f(NORMAL) → a(LOW) → d(LOW)
+    e      VERY HIGH (submitted #5)           0 →    10 ms  order=1 thread=thread-18691 [userInitiated]
+    c      HIGH (submitted #3)               10 →    22 ms  order=2 thread=thread-18691 [userInitiated]
+    b      NORMAL (submitted #2)             22 →    28 ms  order=3 thread=thread-6407 [userInitiated]
+    f      NORMAL (submitted #6)             28 →    38 ms  order=4 thread=thread-6407 [userInitiated]
+    a      LOW (submitted #1)                38 →    47 ms  order=5 thread=thread-6407 [userInitiated]
+    d      LOW (submitted #4)                47 →    61 ms  order=6 thread=thread-6407 [userInitiated]
+QoS competition (6 blocks on 3 cores) | total=87485ms | avg finish: userInteractive = 206 ms, background = 48874 ms (finished first: H1)
+    H1     userInteractive                  202 →   205 ms  order=0 thread=thread-6407 [userInteractive]
+    H2     userInteractive                  202 →   206 ms  order=0 thread=thread-18691 [userInteractive]
+    H3     userInteractive                  203 →   208 ms  order=0 thread=thread-17923 [userInteractive]
+    B1     background                     24104 → 26896 ms  order=0 thread=thread-5891 [background]
+    B3     background                     26897 → 59418 ms  order=0 thread=thread-5891 [background]
+    B2     background                     26519 → 60309 ms  order=0 thread=thread-6407 [background]

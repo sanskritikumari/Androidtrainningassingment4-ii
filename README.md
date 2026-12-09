@@ -21,3 +21,17 @@ A **UI heartbeat** (updated by the main thread every 100 ms) shows whether the U
 
 Every push runs unit tests and UI tests on an Android emulator and an iPhone simulator. Results
 and screenshots go to the [`results` branch](../../tree/results).
+
+## Screenshots from the CI runs
+
+**Android emulator**
+
+| A. UI updates | B. Background + progress | C. Serial vs parallel | D. Priority queue | D. OS priority |
+|---|---|---|---|---|
+| ![](docs/screenshots/android/A_ui_updates.png) | ![](docs/screenshots/android/B2_heavy_background.png) | ![](docs/screenshots/android/C_serial_parallel.png) | ![](docs/screenshots/android/D1_priority_queue.png) | ![](docs/screenshots/android/D2_os_priority.png) |
+
+**iPhone simulator**
+
+| A. UI updates | C. Serial vs concurrent | D. OperationQueue priority | D. QoS competition |
+|---|---|---|---|
+| ![](docs/screenshots/ios/A_ui_updates.png) | ![](docs/screenshots/ios/C_serial_parallel.png) | ![](docs/screenshots/ios/D1_priority_queue.png) | ![](docs/screenshots/ios/D2_qos.png) |

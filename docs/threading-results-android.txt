@@ -1,0 +1,33 @@
+CPU cores: 2
+A. off-main detected=true; setText off main → no exception (best-effort check missed it); Toast off main → RuntimeException: Can't toast on a thread that has not called Looper.prepare()
+A. runOnUiThread ran on main, posted from background-thread, latency 18 ms
+A. View.post ran on main, posted from background-thread, latency 25 ms
+A. Handler(mainLooper) ran on main, posted from background-thread, latency 28 ms
+A. withContext(Main) ran on main, from DefaultDispatcher-worker-1, latency 3 ms
+B. main thread: total=543ms primes=283146 progressUpdates=100 heartbeat=0/5 responsive=false cancelled=false
+B. background (Dispatchers.Default): total=4224ms primes=664579 progressUpdates=100 heartbeat=40/42 responsive=true cancelled=false
+B. background (Dispatchers.Default): total=286ms primes=-1 progressUpdates=12 heartbeat=2/2 responsive=true cancelled=true
+Serial (single-thread executor) | total=237ms | 1 thread; total primes = 148933
+    C1                 primes in [0k, 700k)                 1 →    73 ms  order=1 thread=serial-worker
+    C2                 primes in [700k, 1200k)             73 →   127 ms  order=2 thread=serial-worker
+    C3                 primes in [1200k, 1620k)           127 →   179 ms  order=3 thread=serial-worker
+    C4                 primes in [1620k, 2000k)           179 →   235 ms  order=4 thread=serial-worker
+Parallel (pool of 2 threads) | total=136ms | 2 threads on 2 cores; total primes = 148933
+    C1                 primes in [0k, 700k)                 1 →    55 ms  order=1 thread=pool-worker-1
+    C2                 primes in [700k, 1200k)              1 →    83 ms  order=2 thread=pool-worker-2
+    C3                 primes in [1200k, 1620k)            55 →   117 ms  order=3 thread=pool-worker-1
+    C4                 primes in [1620k, 2000k)            84 →   134 ms  order=4 thread=pool-worker-2
+C. speed-up ×1.74
+Priority queue (1 worker, PriorityBlockingQueue) | total=336ms | submitted: a(LOW) b(NORMAL) c(HIGH) d(LOW) e(URGENT) f(NORMAL) | ran: e(URGENT) → c(HIGH) → b(NORMAL) → f(NORMAL) → a(LOW) → d(LOW)
+    blocker            keeps the worker busy                2 →   306 ms  order=0 thread=pool-4-thread-1
+    e                  URGENT (submitted #5)              306 →   315 ms  order=2 thread=pool-4-thread-1
+    c                  HIGH (submitted #3)                315 →   319 ms  order=3 thread=pool-4-thread-1
+    b                  NORMAL (submitted #2)              319 →   322 ms  order=4 thread=pool-4-thread-1
+    f                  NORMAL (submitted #6)              322 →   328 ms  order=5 thread=pool-4-thread-1
+    a                  LOW (submitted #1)                 328 →   331 ms  order=6 thread=pool-4-thread-1
+    d                  LOW (submitted #4)                 331 →   336 ms  order=7 thread=pool-4-thread-1
+OS thread priority (4 threads on 2 cores) | total=211ms | avg finish: DEFAULT = 118 ms, LOWEST = 207 ms (finished first: D2)
+    D2                 DEFAULT (nice 0)                     3 →   116 ms  order=0 thread=default-prio-3
+    D1                 DEFAULT (nice 0)                     3 →   121 ms  order=0 thread=default-prio-1
+    L1                 LOWEST (nice 19)                     8 →   205 ms  order=0 thread=low-prio-0
+    L2                 LOWEST (nice 19)                     9 →   210 ms  order=0 thread=low-prio-2
